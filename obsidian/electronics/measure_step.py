@@ -12,6 +12,7 @@ FILES = {
     "ROCK 5B v1.42 (2022)": "f16b989de6191974b6a29ced65786dc2a36eef2d2675ed2c6416e7bde66ae386",
     "ROCK 5B v1.42 (2023)": "4d63c4975b93437f5f85d5efa06bb981833936888be392821afd88308ff827e6",
     "Pixhawk 6C Mini B": "263aac8877618fac69aae58ddf8c53fa8b326134b2f6e2d7b97f75bbfcce82ea",
+    "ROCK 5B v1.46": "c00b70fe8604201912d3c388c37acac09adad2b91d270b8e8d83db9cdddf29e1",
 }
 
 
@@ -39,11 +40,11 @@ def measure(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", type=Path, nargs=3, help="Unpacked STEP files, in any order")
+    parser.add_argument("files", type=Path, nargs=len(FILES), help="Unpacked STEP files, in any order")
     args = parser.parse_args()
     paths = {hashlib.sha256(p.read_bytes()).hexdigest(): p for p in args.files}
     if set(paths) != set(FILES.values()):
-        parser.error("Expected the three documented reference files; check revision and SHA-256")
+        parser.error("Expected the documented reference files; check revision and SHA-256")
     output = csv.writer(sys.stdout, lineterminator="\n")
     output.writerow(["source", "solids", "axis", "document_m", "solid_m",
                      "mesh_m", "solid_mesh_delta_m", "source_sha256"])

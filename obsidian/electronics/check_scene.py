@@ -30,9 +30,9 @@ def main():
     scale = 0.100 / pcb[0]
     rows = [
         ("ROCK 5B PCB", "Y", pcb[1], .075, 0),
-        ("Pixhawk B case proxy", "X", controller[0], .0583, 0),
-        ("Pixhawk B case proxy", "Y", controller[1], .039, 0),
-        ("Pixhawk B case proxy", "Z", controller[2], .01815, 0),
+        ("Old case vs Pixhawk A Current", "X", controller[0], .0543, 0),
+        ("Old case vs Pixhawk A Current", "Y", controller[1], .039, 0),
+        ("Old case vs Pixhawk A Current", "Z", controller[2], .0175, 0),
         ("Camera 4K PCB", "Y", sensor_board[1], .032, .0002),
         ("Camera 4K PCB", "Z", sensor_board[2], .032, .0002),
         ("Camera 4K PCB", "X", sensor_board[0], .0016, 0),

@@ -1,14 +1,19 @@
 component,reference_kg,status,scope,source
-ROCK 5B,,REVISION,0.075 kg net 8GB v1.46 only; not attributed to CAD v1.42,https://www.dessy.ru/catalog-pdc483369.html
-Pixhawk 6C Mini B,0.0468,VENDOR,Model B only,https://docs.holybro.com/autopilot/pixhawk-6c-mini/technical-specification
+ROCK 5B v1.46,0.075,CATALOG,8GB reference only; no cooler; memory variant unconfirmed,https://www.dessy.ru/catalog-pdc483369.html
+Pixhawk 6C Mini A,0.0424,ASSUMPTION,Current; Legacy 0.0392 kg not counted separately,https://docs.holybro.com/autopilot/pixhawk-6c-mini/technical-specification
 TowerPro MG90S,0.0134,VENDOR,nominal servo,https://towerpro.com.tw/product/mg90s-3
 SpeedyBee OX32 55A,0.0191,VENDOR,ESC only; verify label,https://www.speedybee.com/speedybee-f405-v5-55a-stack/
 Radxa Camera 4K CSI,,UNKNOWN,net mass with lens not stated; parcel weight rejected,https://dl.radxa.com/accessories/camera-4k/radxa_camera_4k_product_brief.pdf
 AKK Alpha 10 80CH,0.048,CATALOG,without antenna,https://www.ht-dron.pl/AKK-Alpha-10-5-8G-10W-Analog-FPV-VTX-Transmitter-p9918
 MINI HDMI2AV,0.040,APPROX,reference enclosure; matches user estimate,https://www.mantech.co.za/datasheets/products/HDMI2AV-191230A.pdf
-ROCK cooling and storage,,UNKNOWN,not specified,
-Harness and power conversion,,UNKNOWN,connectors and external capacitor included in scope,
-Radio receiver and antennas,,UNKNOWN,not specified,
+SpeedyBee Nano 2G4RX,0.0007,VENDOR,without antenna,https://spcdn.speedybee.cn/cdn/118158931032805376.pdf
+Receiver T antenna,0.0006,VENDOR,stock reference,https://spcdn.speedybee.cn/cdn/118158931032805376.pdf
+Holybro PM02 V3,0.020,CANDIDATE,FC power only; NOT approved for propulsion current,https://holybro.com/products/pm02-v3-12s-power-module
+Pololu D36V50F12,0.007,CANDIDATE,board only; no USB-C interface,https://www.pololu.com/product/4095/specs
+Pololu D24V50F5,0.003,CANDIDATE,without header,https://www.pololu.com/product/2851/specs
+ROCK storage,,UNKNOWN,not specified,
+Harness and connectors,,UNKNOWN,including external capacitor and power interfaces,
+VTX antenna,,UNKNOWN,not specified,
 6S battery,,UNSELECTED,no part number,
 Motor set,,UNSELECTED,no part number,
 Propeller set,,UNSELECTED,no part number,

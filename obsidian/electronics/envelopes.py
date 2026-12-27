@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def dimensions():
-    # Preserve the two ROCK documents separately; neither includes a chosen cooler.
+    # Keep historical documents separate from the selected v1.46 board.
     by_source = {name: {} for name in FILES}
     with (HERE / "step.csv").open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
@@ -25,6 +25,7 @@ def dimensions():
         ("rock5b-2022-document", "ROCK 5B v1.42 (2022)"),
         ("rock5b-2023-document", "ROCK 5B v1.42 (2023)"),
         ("pixhawk-6c-mini-b", "Pixhawk 6C Mini B"),
+        ("rock5b-v146-document", "ROCK 5B v1.46"),
     ]:
         yield label, tuple(by_source[source][axis] for axis in "XYZ")
     yield "towerpro-mg90s-nominal", (.0228, .0122, .0285)
@@ -33,6 +34,10 @@ def dimensions():
     yield "akk-alpha-10-80ch-case", (.068, .036, .015)
     # Reference variant only: PAL/NTSC does not identify a particular enclosure.
     yield "hdmi2av-mini-191230a-reference", (.066, .055, .020)
+    yield "pixhawk-6c-mini-a-current", (.0543, .039, .0175)
+    yield "holybro-pm02-v3", (.025, .025, .010)
+    yield "pololu-d36v50f12", (.0254, .0254, .0095)
+    yield "pololu-d24v50f5", (.0178, .0203, .0088)
 
 
 def verify(path, expected):
@@ -66,6 +71,9 @@ def main():
             rows.append([label, axis, *(f"{v:.9f}" for v in (a, b, c))])
         print(f"{label}: envelope only, round trip OK")
     if args.write:
+        # No verified receiver height: export only its planar outline.
+        outline = cq.Workplane("XY").rect(18.4, 10.4)
+        cq.exporters.export(outline, str(folder / "speedybee-nano-2g4rx.dxf"))
         with (folder / "checks.csv").open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream, lineterminator="\n")
             writer.writerow(["name", "axis", "reference_m", "step_m", "mesh_m"])
@@ -74,6 +82,9 @@ def main():
         with (folder / "checks.csv").open(encoding="utf-8") as stream:
             if list(csv.reader(stream))[1:] != rows:
                 raise ValueError("Stale envelope report")
+    profile = cq.importers.importDXF(str(folder / "speedybee-nano-2g4rx.dxf")).val()
+    box = profile.BoundingBox()
+    np.testing.assert_allclose([box.xlen, box.ylen, profile.Area()], [18.4, 10.4, 18.4 * 10.4])
 
 
 if __name__ == "__main__":

@@ -11,13 +11,16 @@ import numpy as np
 from envelopes import HERE, dimensions, verify
 
 PARTS = {
-    "rock5b-2023-document": ("ROCK 5B PCB", 0, "SteelBlue"),
-    "pixhawk-6c-mini-b": ("Pixhawk 6C Mini case", 0, "SlateGray"),
+    "rock5b-v146-document": ("ROCK 5B PCB", 0, "SteelBlue"),
+    "pixhawk-6c-mini-a-current": ("Pixhawk 6C Mini case", 0, "SlateGray"),
     "towerpro-mg90s-nominal": ("Servo placeholder", 90, "Orange"),
     "radxa-camera-4k-csi-pcb-only": ("Rock", 90, "SeaGreen"),
     "speedybee-ox32-55a": (None, 0, "Gold"),
     "akk-alpha-10-80ch-case": (None, 0, "Gold"),
     "hdmi2av-mini-191230a-reference": (None, 0, "Gold"),
+    "holybro-pm02-v3": (None, 0, "OrangeRed"),
+    "pololu-d36v50f12": (None, 0, "OrangeRed"),
+    "pololu-d24v50f5": (None, 0, "OrangeRed"),
 }
 
 
@@ -46,7 +49,8 @@ def build():
             group = linked
         else:
             # Arbitrary display coordinates outside the reference layout.
-            center = np.array([-200 + len(inventory.children)*100, 150, 0])
+            row, column = divmod(len(inventory.children), 3)
+            center = np.array([-200 + column*100, 150 + row*80, 0])
             angle, span, group = 0, dims, inventory
         pose = cq.Location(tuple(map(float, center)), (0, 1, 0), float(angle + tilt))
         group.add(shape, loc=pose, name=name, color=cq.Color(color))
