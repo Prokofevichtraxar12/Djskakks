@@ -30,6 +30,9 @@ def dimensions():
     yield "towerpro-mg90s-nominal", (.0228, .0122, .0285)
     yield "speedybee-ox32-55a", (.0409, .0449, .008)
     yield "radxa-camera-4k-csi-pcb-only", (.032, .032, .0016)
+    yield "akk-alpha-10-80ch-case", (.068, .036, .015)
+    # Reference variant only: PAL/NTSC does not identify a particular enclosure.
+    yield "hdmi2av-mini-191230a-reference", (.066, .055, .020)
 
 
 def verify(path, expected):
