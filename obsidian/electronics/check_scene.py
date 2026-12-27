@@ -22,6 +22,7 @@ def main():
     objects = bpy.data.objects
     pcb = extents(objects["ROCK 5B PCB"])
     controller = extents(objects["Pixhawk 6C Mini case"])
+    servo = extents(objects["Servo placeholder"])
     camera, = [obj for obj in bpy.data.collections["02 Camera - pitch"].objects
                if obj.type == "MESH" and obj.active_material and obj.active_material.name == "Rock"]
     sensor_board = extents(camera)
@@ -36,6 +37,12 @@ def main():
         ("Camera 4K PCB", "Z", sensor_board[2], .032, .0002),
         ("Camera 4K PCB", "X", sensor_board[0], .0016, 0),
     ]
+    # Compare sorted dimensions, not an assumed mounting orientation.
+    with (HERE / "envelopes/checks.csv").open(encoding="utf-8") as stream:
+        nominal = sorted(float(row["step_m"]) for row in csv.DictReader(stream)
+                         if row["name"] == "towerpro-mg90s-nominal")
+    for axis, ref in zip(np.argsort(servo), nominal, strict=True):
+        rows.append(("Servo proxy vs MG90S (sorted)", "XYZ"[axis], servo[axis], ref, 0))
     failures = []
     with (HERE / "scene.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream, lineterminator="\n")

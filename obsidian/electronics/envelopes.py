@@ -1,0 +1,77 @@
+"""Standalone nominal envelopes, not mounting drawings. See README for sources."""
+import argparse
+import csv
+import math
+from pathlib import Path
+
+import cadquery as cq
+import numpy as np
+
+from measure_step import FILES, measure
+
+HERE = Path(__file__).resolve().parent
+
+
+def dimensions():
+    # Preserve the two ROCK documents separately; neither includes a chosen cooler.
+    by_source = {name: {} for name in FILES}
+    with (HERE / "step.csv").open(encoding="utf-8") as stream:
+        for row in csv.DictReader(stream):
+            source, axis = row["source"], row["axis"]
+            if row["source_sha256"] != FILES[source] or axis in by_source[source]:
+                raise ValueError("Wrong STEP revision or duplicate axis")
+            by_source[source][axis] = float(row["document_m"])
+    for label, source in [
+        ("rock5b-2022-document", "ROCK 5B v1.42 (2022)"),
+        ("rock5b-2023-document", "ROCK 5B v1.42 (2023)"),
+        ("pixhawk-6c-mini-b", "Pixhawk 6C Mini B"),
+    ]:
+        yield label, tuple(by_source[source][axis] for axis in "XYZ")
+    yield "towerpro-mg90s-nominal", (.0228, .0122, .0285)
+    yield "speedybee-ox32-55a", (.0409, .0449, .008)
+    yield "radxa-camera-4k-csi-pcb-only", (.032, .032, .0016)
+
+
+def verify(path, expected):
+    count, doc, solid, mesh = measure(path)
+    model = cq.importers.importStep(str(path)).val()
+    if count != 1 or not model.isValid():
+        raise ValueError(f"Invalid envelope: {path}")
+    # CAD kernel extents and tessellated vertex spans must both match the input.
+    for result in (doc, solid, mesh):
+        np.testing.assert_allclose(result, expected, rtol=0, atol=1e-9)
+    np.testing.assert_allclose(model.Volume() / 1e9, math.prod(expected), rtol=1e-8, atol=0)
+    return doc, mesh
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="Regenerate STEP files before checking")
+    args = parser.parse_args()
+    folder = HERE / "envelopes"
+    rows = []
+    for label, expected in dimensions():
+        path = folder / f"{label}.step"
+        if not all(math.isfinite(v) and v > 0 for v in expected):
+            raise ValueError(label)
+        if args.write:
+            folder.mkdir(exist_ok=True)
+            box = cq.Workplane("XY").box(*(v * 1000 for v in expected), centered=(True, True, False))
+            cq.exporters.export(box, str(path))
+        doc, mesh = verify(path, expected)
+        for axis, a, b, c in zip("XYZ", expected, doc, mesh):
+            rows.append([label, axis, *(f"{v:.9f}" for v in (a, b, c))])
+        print(f"{label}: envelope only, round trip OK")
+    if args.write:
+        with (folder / "checks.csv").open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(["name", "axis", "reference_m", "step_m", "mesh_m"])
+            writer.writerows(rows)
+    else:
+        with (folder / "checks.csv").open(encoding="utf-8") as stream:
+            if list(csv.reader(stream))[1:] != rows:
+                raise ValueError("Stale envelope report")
+
+
+if __name__ == "__main__":
+    main()
