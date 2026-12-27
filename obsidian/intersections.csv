@@ -1,0 +1,5 @@
+visual proxy,comparison solid,Manifold3D_intersection_fraction,Blender_Exact_intersection_fraction,relative_difference,status
+ROCK 5B PCB,solid lid,1.000000000,1.000000000,0.000000000,STOP
+Pixhawk 6C Mini case,solid lid,1.000000000,1.000000000,0.000000000,STOP
+Battery placeholder,solid lid,0.991120303,0.991120303,0.000000000,STOP
+Servo placeholder,solid side shroud,1.000000000,1.000000000,0.000000000,STOP
