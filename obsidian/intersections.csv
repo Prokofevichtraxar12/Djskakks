@@ -1,0 +1,5 @@
+visual proxy,comparison solid,Manifold3D_intersection_fraction,Blender_Exact_intersection_fraction,status
+ROCK 5B PCB,solid lid,0,0,NO_OVERLAP
+Pixhawk 6C Mini case,solid lid,0,0,NO_OVERLAP
+Battery placeholder,solid lid,0,0,NO_OVERLAP
+Servo placeholder,solid side shroud,0,0,NO_OVERLAP
