@@ -84,7 +84,7 @@ def check_reserves(snapshots, solids, graph):
     return {"pairs": checked, "blender_exact": exact, "separate_bounds": checked - exact}
 
 
-def run(output):
+def load_geometry():
     scene_file = ROOT / "Obsidian.blend"
     bpy.ops.wm.open_mainfile(filepath=str(scene_file), use_scripts=False)
     scene = bpy.context.scene
@@ -116,6 +116,14 @@ def run(output):
             bm.free()
     solids = {name: manifold(obj) for name, obj in snapshots.items()}
     layer.update()
+    return sources, snapshots, solids, graph
+
+
+def run(output):
+    scene_file = ROOT / "Obsidian.blend"
+    sources, snapshots, solids, graph = load_geometry()
+    scene = bpy.context.scene
+    cables = [o for o in sources if o.type == "CURVE"]
     reserve_checks = check_reserves(snapshots, solids, graph)
     for a, b in sorted(REGRESSION):
         first = overlap(solids[a], solids[b])
