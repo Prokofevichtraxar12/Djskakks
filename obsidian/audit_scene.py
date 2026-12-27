@@ -59,6 +59,31 @@ def compare(first, second):
     return delta, "DISAGREE" if delta > 0.10 else "REVIEW"
 
 
+def check_reserves(snapshots, solids, graph):
+    """Require every space claim to be clear, even for same-group pairs."""
+    reserves = {o.name for o in bpy.data.collections["09 Rib space - NOT structure"].objects}
+    if reserves != {f"Rib space {i}" for i in range(1, 5)} or not reserves <= snapshots.keys():
+        raise ValueError("Incomplete rib space group")
+    bounds = {}
+    for name, obj in snapshots.items():
+        points = np.array([v.co[:] for v in obj.data.vertices])
+        bounds[name] = points.min(axis=0), points.max(axis=0)
+    checked = exact = 0
+    for a, b in combinations(snapshots, 2):
+        if a not in reserves and b not in reserves:
+            continue
+        checked += 1
+        lo, hi = bounds[a]
+        other_lo, other_hi = bounds[b]
+        second = 0.0
+        if not (np.any(hi < other_lo) or np.any(other_hi < lo)):
+            second = blender_overlap(snapshots[a], snapshots[b], graph)
+            exact += 1
+        if compare(overlap(solids[a], solids[b]), second)[1] != "EMPTY":
+            raise ValueError(f"Obstructed rib space: {a} / {b}")
+    return {"pairs": checked, "blender_exact": exact, "separate_bounds": checked - exact}
+
+
 def run(output):
     scene_file = ROOT / "Obsidian.blend"
     bpy.ops.wm.open_mainfile(filepath=str(scene_file), use_scripts=False)
@@ -91,6 +116,7 @@ def run(output):
             bm.free()
     solids = {name: manifold(obj) for name, obj in snapshots.items()}
     layer.update()
+    reserve_checks = check_reserves(snapshots, solids, graph)
     for a, b in sorted(REGRESSION):
         first = overlap(solids[a], solids[b])
         second = blender_overlap(snapshots[a], snapshots[b], graph)
@@ -134,6 +160,7 @@ def run(output):
         "positive_by_group": groups,
         "positive_total": sum(groups.values()),
         "regression_pairs_clear_both": len(REGRESSION),
+        "rib_space_checks": reserve_checks,
         "print_inputs_at_root": sorted(p.name for p in ROOT.iterdir()
                                        if p.suffix.lower() in {".3mf", ".stl", ".step", ".stp"}),
         "flight_description_present": (ROOT / "Obsidian.xml").is_file(),

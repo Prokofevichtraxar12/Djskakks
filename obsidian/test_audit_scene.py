@@ -1,11 +1,22 @@
 import unittest
 
+import bpy
 import manifold3d as md
 
-from audit_scene import compare, overlap
+from audit_scene import ROOT, check_reserves, compare, manifold, overlap, snapshot
 
 
 class AuditTests(unittest.TestCase):
+    def test_reserve_rejects_duplicate_solid(self):
+        bpy.ops.wm.open_mainfile(filepath=str(ROOT / "Obsidian.blend"), use_scripts=False)
+        graph = bpy.context.evaluated_depsgraph_get()
+        objects = {f"Rib space {i}": snapshot(f"Rib space {i}", graph) for i in range(1, 5)}
+        objects["Intruder"] = snapshot("Rib space 1", graph)
+        bpy.context.view_layer.update()
+        solids = {name: manifold(obj) for name, obj in objects.items()}
+        with self.assertRaisesRegex(ValueError, "Obstructed rib space: Rib space 1 / Intruder"):
+            check_reserves(objects, solids, graph)
+
     def test_touching_is_not_volume_overlap(self):
         cube = md.Manifold.cube()
         self.assertEqual(overlap(cube, cube.translate((1, 0, 0))), 0)
