@@ -36,6 +36,7 @@ def main():
         ("Camera 4K PCB", "Z", sensor_board[2], .032, .0002),
         ("Camera 4K PCB", "X", sensor_board[0], .0016, 0),
     ]
+    failures = []
     with (HERE / "scene.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["proxy", "local_axis", "raw_units", "scaled_m", "reference_m",
@@ -48,6 +49,10 @@ def main():
             writer.writerow([name, axis, f"{raw:.6f}", f"{scaled:.9f}", ref, tol or "",
                              f"{error:.6f}", status])
             print(f"{name} {axis}: {error:+.2%} {status}")
+            if status == "STOP":
+                failures.append(f"{name} {axis}")
+    if failures:
+        raise SystemExit("Out of range: " + ", ".join(failures))
 
 
 if __name__ == "__main__":
